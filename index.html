@@ -33,12 +33,87 @@ function road(x,z,w,d){let a=new THREE.Mesh(new THREE.BoxGeometry(w,.14,d),aspha
 for(let i=-3;i<=3;i++){road(i*48,0,15,650);road(0,i*48,650,15)}
 // sidewalks
 for(let i=-3;i<=3;i++){for(let s of [-1,1]){let a=new THREE.Mesh(new THREE.BoxGeometry(2,.22,650),walk);a.position.set(i*48+s*8.6,.02,0);scene.add(a);let b=new THREE.Mesh(new THREE.BoxGeometry(650,.22,2),walk);b.position.set(0,.02,i*48+s*8.6);scene.add(b)}}
-// Buildings with varied facades and window grids
-const facades=[0xc4cbd0,0xb7aa99,0x8d9da6,0xd4d0c4,0x9eafa7,0xb8a2a0,0x8795a0];
-for(let ix=-3;ix<=3;ix++)for(let iz=-3;iz<=3;iz++){if(ix===0||iz===0)continue;let x=ix*48+(Math.random()-.5)*8,z=iz*48+(Math.random()-.5)*8,w=17+Math.random()*9,d=16+Math.random()*10,h=13+Math.random()*43;
-let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(facades[Math.floor(Math.random()*facades.length)]));b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);
-let roof=new THREE.Mesh(new THREE.BoxGeometry(w+.4,.45,d+.4),M(0x505b62));roof.position.set(x,h+.22,z);scene.add(roof);
-const glass=M(0x426577,.25,.35),frame=M(0xe0ded3);for(let y=3;y<h-1;y+=3.1){for(let xx=-w/2+2;xx<w/2-1;xx+=3.1){let win=new THREE.Mesh(new THREE.BoxGeometry(1.65,1.55,.09),glass);win.position.set(x+xx,y,z+d/2+.06);scene.add(win);let sill=new THREE.Mesh(new THREE.BoxGeometry(1.8,.12,.12),frame);sill.position.set(x+xx,y-.84,z+d/2+.1);scene.add(sill)}}}
+// Richer procedural city blocks: varied towers, podiums, balconies and four-sided windows
+const facades=[0xc4cbd0,0xb7aa99,0x8d9da6,0xd4d0c4,0x9eafa7,0xb8a2a0,0x8795a0,0x667b86];
+const glass=M(0x24495b,.18,.45), frame=M(0xe4e0d5,.65), darkGlass=M(0x142c38,.16,.55);
+const shopGlass=new THREE.MeshStandardMaterial({color:0x183e4c,roughness:.18,metalness:.25,emissive:0x071a22});
+const roofMat=M(0x46545b,.85), trimMat=M(0xd8d5ca,.65);
+function addWindow(x,y,z,rot=0,w=1.35,h=1.65){
+ const g=new THREE.Group();
+ const pane=new THREE.Mesh(new THREE.BoxGeometry(w,h,.09),glass);g.add(pane);
+ const top=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.09,.13),frame);top.position.y=h/2+.03;g.add(top);
+ const sill=new THREE.Mesh(new THREE.BoxGeometry(w+.18,.10,.16),frame);sill.position.y=-h/2-.04;g.add(sill);
+ g.position.set(x,y,z);g.rotation.y=rot;scene.add(g);
+}
+for(let ix=-3;ix<=3;ix++)for(let iz=-3;iz<=3;iz++){
+ if(ix===0||iz===0)continue;
+ const x=ix*48+(Math.random()-.5)*5,z=iz*48+(Math.random()-.5)*5;
+ const w=17+Math.random()*8,d=16+Math.random()*8,h=17+Math.random()*48;
+ const color=facades[Math.floor(Math.random()*facades.length)];
+ const tower=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(color,.82));
+ tower.position.set(x,h/2,z);tower.castShadow=true;tower.receiveShadow=true;scene.add(tower);
+ // Strong podium and roof parapet make each block less like a plain cube
+ const podium=new THREE.Mesh(new THREE.BoxGeometry(w+.7,3.8,d+.7),M(0x58656a,.7));
+ podium.position.set(x,1.9,z);podium.castShadow=true;scene.add(podium);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.8,.55,d+.8),roofMat);
+ roof.position.set(x,h+.22,z);scene.add(roof);
+ for(const side of [-1,1]){
+  const parapet=new THREE.Mesh(new THREE.BoxGeometry(w+.4,1.0,.22),trimMat);
+  parapet.position.set(x,h+.75,z+side*(d/2));scene.add(parapet);
+  const parapet2=new THREE.Mesh(new THREE.BoxGeometry(.22,1.0,d+.4),trimMat);
+  parapet2.position.set(x+side*(w/2),h+.75,z);scene.add(parapet2);
+ }
+ // Window grids on all four elevations
+ for(let yy=5;yy<h-1;yy+=3.25){
+  for(let xx=-w/2+2;xx<w/2-1;xx+=3.0){
+   addWindow(x+xx,yy,z+d/2+.08,0);
+   addWindow(x+xx,yy,z-d/2-.08,Math.PI);
+  }
+  for(let zz=-d/2+2;zz<d/2-1;zz+=3.0){
+   addWindow(x+w/2+.08,yy,z+zz,Math.PI/2);
+   addWindow(x-w/2-.08,yy,z+zz,-Math.PI/2);
+  }
+ }
+ // Ground-floor shopfronts and subtle signage bands
+ for(const side of [-1,1]){
+  const shop=new THREE.Mesh(new THREE.BoxGeometry(w*.72,2.25,.12),shopGlass);
+  shop.position.set(x,1.85,z+side*(d/2+.12));scene.add(shop);
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(w*.74,.28,.18),M(0x16a58c,.4,.25));
+  sign.position.set(x,3.15,z+side*(d/2+.14));scene.add(sign);
+ }
+ // Occasional balcony bands and rooftop equipment
+ if(Math.random()>.35){
+  for(let yy=7;yy<h-3;yy+=6.5){
+   const balcony=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.16,d+.35),M(0x9ba8a9,.7));
+   balcony.position.set(x,yy,z);scene.add(balcony);
+  }
+ }
+ for(let q=0;q<2;q++){
+  const unit=new THREE.Mesh(new THREE.BoxGeometry(1.7,.9,1.4),M(0x7d898c,.8));
+  unit.position.set(x+(q?1:-1)*w*.22,h+.85,z);scene.add(unit);
+ }
+}
+// Crosswalks at major intersections
+for(let ix=-3;ix<=3;ix++)for(let iz=-3;iz<=3;iz++){
+ if(ix===0||iz===0)continue;
+ const cx=ix*48,cz=iz*48;
+ for(let n=-3;n<=3;n++){
+  const a=new THREE.Mesh(new THREE.BoxGeometry(1.1,.035,6.5),M(0xf1eee2));
+  a.position.set(cx+n*1.65,.105,cz-10.5);scene.add(a);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(6.5,.035,1.1),M(0xf1eee2));
+  b.position.set(cx-10.5,.105,cz+n*1.65);scene.add(b);
+ }
+}
+// Small city details: benches and planted traffic islands
+for(let i=-3;i<=3;i++){
+ for(const s of [-1,1]){
+  const bench=new THREE.Mesh(new THREE.BoxGeometry(2.2,.16,.55),M(0x795b3e));
+  bench.position.set(i*48+s*12,.65,13);scene.add(bench);
+  const leg1=new THREE.Mesh(new THREE.BoxGeometry(.12,.65,.12),M(0x303a40));
+  leg1.position.set(i*48+s*12-.8,.32,13);scene.add(leg1);
+  const leg2=leg1.clone();leg2.position.x+=1.6;scene.add(leg2);
+ }
+}
 // trees and streetlights along selected sidewalks
 for(let i=0;i<100;i++){let x=(Math.random()-.5)*570,z=(Math.random()-.5)*570;if(Math.abs(x%48)<12||Math.abs(z%48)<12)continue;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2.2,8),M(0x64472f));trunk.position.set(x,1.1,z);trunk.castShadow=true;scene.add(trunk);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8,1),M(0x39734b));crown.position.set(x,3,z);crown.scale.set(1,1.15,1);scene.add(crown)}
 for(let i=-5;i<=5;i++)for(let side of [-1,1]){let x=i*48+side*11,z=0;let pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,5,8),M(0x303d43,.45,.6));pole.position.set(x,2.5,z);scene.add(pole);let arm=new THREE.Mesh(new THREE.BoxGeometry(.9,.08,.08),M(0x303d43));arm.position.set(x+side*.35,4.9,z);scene.add(arm);let lamp=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.35),M(0xffedb0,.3));lamp.position.set(x+side*.65,4.8,z);scene.add(lamp)}
