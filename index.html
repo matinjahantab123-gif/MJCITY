@@ -64,3 +64,4 @@ else{let dir=(f?1:0)-(b?1:0);if(l)angle+=dt*2;if(r)angle-=dt*2;person.rotation.y
 let target=obj.position.clone();target.y=1.35;let offset=new THREE.Vector3(-Math.sin(angle)*9,5.2,-Math.cos(angle)*9);camera.position.lerp(target.clone().add(offset),.085);camera.lookAt(target);renderer.render(scene,camera)}
 camera.position.set(0,8,-14);animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 })();</script></body></html>
+<!-- MJ CITY Pages rebuild -->
