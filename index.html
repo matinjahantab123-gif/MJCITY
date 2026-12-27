@@ -46,10 +46,10 @@ for(let z=-360;z<=360;z+=90){road(0,z,23,23);box(25,.2,27,new THREE.MeshStandard
 for(let x=-270;x<=270;x+=90){const m=new THREE.Mesh(new THREE.PlaneGeometry(1500,18),asphalt);m.rotation.x=-Math.PI/2;m.position.set(x,.02,0);scene.add(m)}
 // city blocks: varied low-rise Isfahan buildings, balconies, windows, rooftop details
 const facadeMats=[0xc9b79b,0xb99d7d,0xd3c5aa,0xa98c70,0xd9c7a8].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.95}));
-const glass=new THREE.MeshStandardMaterial({color:0x314d59,metalness:.25,roughness:.24});
+const facadeGlass=new THREE.MeshStandardMaterial({color:0x314d59,metalness:.25,roughness:.24});
 const windowFrame=new THREE.MeshStandardMaterial({color:0xe1d0b3,roughness:.7});
 for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){if(Math.abs(gx)<=1&&Math.abs(gz)<=1)continue;const cx=gx*62+(Math.random()-.5)*10,cz=gz*62+(Math.random()-.5)*10;const w=23+Math.random()*18,d=24+Math.random()*16,h=10+Math.random()*26,mat=facadeMats[Math.floor(Math.random()*facadeMats.length)];box(w,h,d,mat,cx,h/2,cz);box(w+.5,.6,d+.5,brick,cx,h+.3,cz,false);
-for(let yy=2.7;yy<h-1;yy+=3.1)for(let xx=-w/2+2;xx<w/2-1;xx+=3.8){box(1.25,1.65,.08,glass,cx+xx,yy,cz+d/2+.05,false);box(1.42,.12,.16,windowFrame,cx+xx,yy-.86,cz+d/2+.08,false)}
+for(let yy=2.7;yy<h-1;yy+=3.1)for(let xx=-w/2+2;xx<w/2-1;xx+=3.8){box(1.25,1.65,.08,facadeGlass,cx+xx,yy,cz+d/2+.05,false);box(1.42,.12,.16,windowFrame,cx+xx,yy-.86,cz+d/2+.08,false)}
 if(Math.random()>.45){box(w*.28,1.1,d*.24,brick,cx,h+.85,cz,false);}}
 }
 // River bed and water, crossing central old city
