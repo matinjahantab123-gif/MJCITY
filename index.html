@@ -20,13 +20,13 @@ h1{font-size:38px;letter-spacing:4px;margin:0}#start .sub{color:#f3c28e;letter-s
 </style></head><body>
 <div id="game"></div><div id="hud">
 <div id="brand" class="panel">MJ CITY<small>ISFAHAN • OPEN CITY</small></div>
-<div id="info" class="panel">اصفهان بازسازی‌شده<br>پژو ۴۰۵ • رانندگی آزاد<br>WASD / کلیدهای جهت‌دار</div>
+<div id="info" class="panel">اصفهان بازسازی‌شده<br>تویوتا لندکروزر • آفرود شهری<br>WASD / کلیدهای جهت‌دار</div>
 <div id="maptag" class="panel">میدان نقش‌جهان • سی‌وسه‌پل • برج‌ها</div>
 <div id="speed" class="panel">سرعت: ۰ km/h</div>
 <div id="steer"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button></div>
 <div id="pedals"><button class="ctrl" data-key="gas">▲</button><button class="ctrl" data-key="brake">▼</button></div>
 <button id="nitro">⚡ نیترو</button></div>
-<div id="start"><div class="card panel"><h1>MJ CITY</h1><div class="sub">ISFAHAN • REAL CITY DRIVE</div><p>با پژو ۴۰۵ در شهر رانندگی کن.<br>سی‌وسه‌پل، برج میلاد و برج آزادی در نقشه قرار دارند.<br><small>برای بارگذاری سه‌بعدی، اینترنت لازم است.</small></p><button id="play" onclick="window.__mjStarted=true;document.getElementById('start').style.display='none'">ورود به شهر</button></div></div>
+<div id="start"><div class="card panel"><h1>MJ CITY</h1><div class="sub">ISFAHAN • REAL CITY DRIVE</div><p>با لندکروزر در خیابان‌های اصفهان رانندگی کن.<br>سی‌وسه‌پل، برج میلاد و برج آزادی در نقشه قرار دارند.<br><small>برای بارگذاری سه‌بعدی، اینترنت لازم است.</small></p><button id="play" onclick="window.__mjStarted=true;document.getElementById('start').style.display='none'">ورود به شهر</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
 <script>
 (()=>{const root=document.getElementById('game'),speedEl=document.getElementById('speed');if(!window.THREE){speedEl.textContent='Three.js بارگذاری نشد؛ اینترنت یا فیلترشکن را بررسی کن';document.getElementById('start').style.display='grid';return}
@@ -96,18 +96,55 @@ const trunk=new THREE.MeshStandardMaterial({color:0x5c4230}),leaves=new THREE.Me
 for(let i=0;i<90;i++){const x=(Math.random()-.5)*420,z=(Math.random()-.5)*650;if(Math.abs(x)<17||Math.abs(z-30)<45)continue;const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.32,3.8,8),trunk);t.position.set(x,1.9,z);scene.add(t);const crown=new THREE.Mesh(new THREE.SphereGeometry(2.1+Math.random()*1.4,10,8),leaves);crown.position.set(x,4.7,z);crown.scale.y=1.25;crown.castShadow=true;scene.add(crown)}
 // street lights
 const lampMat=new THREE.MeshStandardMaterial({color:0x3c4142,metalness:.6,roughness:.4});for(let z=-330;z<360;z+=32)for(let side of [-1,1]){const x=side*14;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.13,6,8),lampMat);pole.position.set(x,3,z);scene.add(pole);const arm=box(.12,.12,2,lampMat,x-side*.9,5.8,z,false);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.22,12,8),new THREE.MeshBasicMaterial({color:0xffe1ad}));bulb.position.set(x-side*1.7,5.65,z);scene.add(bulb)}
-// Peugeot 405 detailed sedan
+// Toyota Land Cruiser-inspired premium 4x4 SUV
 const car=new THREE.Group();scene.add(car);
-const paint=new THREE.MeshPhysicalMaterial({color:0x174d9b,metalness:.62,roughness:.22,clearcoat:1,clearcoatRoughness:.08});
-const darkPaint=new THREE.MeshStandardMaterial({color:0x103765,metalness:.5,roughness:.3}),chrome=new THREE.MeshStandardMaterial({color:0xd8dfe1,metalness:.92,roughness:.18}),rubber=new THREE.MeshStandardMaterial({color:0x101214,roughness:.95}),glass=new THREE.MeshPhysicalMaterial({color:0x192f3b,metalness:.2,roughness:.12,clearcoat:1});
+const paint=new THREE.MeshPhysicalMaterial({color:0xe8e5dc,metalness:.48,roughness:.2,clearcoat:1,clearcoatRoughness:.07});
+const darkPaint=new THREE.MeshStandardMaterial({color:0x252b30,metalness:.42,roughness:.28}),chrome=new THREE.MeshStandardMaterial({color:0xd9e0e2,metalness:.92,roughness:.17}),rubber=new THREE.MeshStandardMaterial({color:0x101214,roughness:.94}),glass=new THREE.MeshPhysicalMaterial({color:0x172b35,metalness:.25,roughness:.1,clearcoat:1}),lampMat=new THREE.MeshStandardMaterial({color:0xe9f0ee,emissive:0xdceeff,emissiveIntensity:.42});
 function cm(g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;car.add(o);return o}
-cm(new THREE.BoxGeometry(2.05,.58,4.55),paint,0,.91,0);cm(new THREE.BoxGeometry(2.02,.32,1.18),paint,0,1.16,1.65);cm(new THREE.BoxGeometry(2.02,.32,1.12),paint,0,1.16,-1.7);
-cm(new THREE.BoxGeometry(1.82,.78,2.15),darkPaint,0,1.53,-.12);cm(new THREE.BoxGeometry(1.76,.66,2.03),glass,0,1.57,-.12);
-cm(new THREE.BoxGeometry(1.98,.12,.12),paint,0,1.97,.72);cm(new THREE.BoxGeometry(1.98,.12,.12),paint,0,1.97,-.98);
-for(let side of [-1,1]){cm(new THREE.BoxGeometry(.035,.025,3.6),chrome,side*1.03,.92,0);cm(new THREE.BoxGeometry(.2,.13,.22),chrome,side*1.06,1.45,.52);for(let z of [-.65,.55])cm(new THREE.BoxGeometry(.15,.05,.04),chrome,side*1.04,1.12,z);
-cm(new THREE.BoxGeometry(.28,.16,.08),new THREE.MeshStandardMaterial({color:0xf5edcf,emissive:0xffdba0,emissiveIntensity:.3}),side*.72,1.02,2.31);cm(new THREE.BoxGeometry(.28,.15,.08),new THREE.MeshBasicMaterial({color:0xc52c24}),side*.72,1.02,-2.31)}
-cm(new THREE.BoxGeometry(1.1,.24,.08),rubber,0,.8,2.31);for(let i=0;i<11;i++)cm(new THREE.BoxGeometry(.035,.19,.035),chrome,-.48+i*.096,.8,2.36);cm(new THREE.BoxGeometry(2.14,.13,.13),chrome,0,.64,2.34);cm(new THREE.BoxGeometry(2.14,.13,.13),chrome,0,.64,-2.34);
-const wheels=[];for(let s of [-1,1])for(let z of [-1.48,1.48]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.27,28),rubber);w.rotation.z=Math.PI/2;w.position.set(s*1.04,.45,z);car.add(w);wheels.push(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.29,20),chrome);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);car.add(hub);const center=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.3,16),darkPaint);center.rotation.z=Math.PI/2;center.position.copy(w.position);car.add(center)}
+// Tall, wide body with separate bonnet, passenger cabin and rear cargo section
+cm(new THREE.BoxGeometry(2.34,.72,5.05),paint,0,1.05,0);
+cm(new THREE.BoxGeometry(2.3,.52,1.38),paint,0,1.55,1.78);
+cm(new THREE.BoxGeometry(2.28,.55,1.22),paint,0,1.55,-1.92);
+cm(new THREE.BoxGeometry(2.12,1.12,2.7),paint,0,2.02,-.18);
+cm(new THREE.BoxGeometry(1.98,.12,2.48),darkPaint,0,2.61,-.18);
+// Large panoramic side windows and pillars
+for(const s of [-1,1]){
+ cm(new THREE.BoxGeometry(.045,.92,2.38),glass,s*1.145,2.08,-.18);
+ for(const z of [-1.34,-.25,.9])cm(new THREE.BoxGeometry(.09,1.02,.12),darkPaint,s*1.17,2.08,z);
+ cm(new THREE.BoxGeometry(.08,.14,2.48),chrome,s*1.18,1.53,-.18);
+ cm(new THREE.BoxGeometry(.12,.22,.34),darkPaint,s*1.19,1.85,1.15);
+ cm(new THREE.BoxGeometry(.13,.22,.34),darkPaint,s*1.19,1.85,-1.42);
+ cm(new THREE.BoxGeometry(.12,.55,.13),chrome,s*1.19,1.28,-.15);
+ // Wide wheel-arch cladding
+ for(const z of [-1.72,1.72]){const arch=cm(new THREE.TorusGeometry(.58,.095,8,28,Math.PI),darkPaint,s*1.12,.53,z);arch.rotation.z=Math.PI;}
+}
+// Front grille, signature horizontal chrome bars, headlights and rugged bumpers
+cm(new THREE.BoxGeometry(1.16,.52,.09),darkPaint,0,1.25,2.56);
+for(let y=1.08;y<=1.43;y+=.105)cm(new THREE.BoxGeometry(1.05,.035,.12),chrome,0,y,2.62);
+for(let s of [-1,1]){
+ cm(new THREE.BoxGeometry(.48,.3,.12),lampMat,s*.83,1.62,2.57);
+ cm(new THREE.BoxGeometry(.12,.22,.13),new THREE.MeshBasicMaterial({color:0xffb52e}),s*1.08,1.48,2.56);
+ cm(new THREE.BoxGeometry(.45,.22,.14),darkPaint,s*.88,.79,2.58);
+ cm(new THREE.BoxGeometry(.44,.19,.12),new THREE.MeshBasicMaterial({color:0xb8201e}),s*.86,1.3,-2.57);
+}
+cm(new THREE.BoxGeometry(2.42,.22,.2),darkPaint,0,.72,2.61);
+cm(new THREE.BoxGeometry(2.42,.2,.2),darkPaint,0,.72,-2.61);
+cm(new THREE.BoxGeometry(2.2,.09,.13),chrome,0,.61,2.68);
+cm(new THREE.BoxGeometry(2.2,.09,.13),chrome,0,.61,-2.68);
+// Roof rails, roof spoiler, mirrors, rear spare-wheel cover
+for(let s of [-1,1]){cm(new THREE.BoxGeometry(.09,.08,2.25),chrome,s*.88,2.7,-.15);cm(new THREE.BoxGeometry(.19,.12,2.35),darkPaint,s*.88,2.66,-.15)}
+cm(new THREE.BoxGeometry(2.15,.12,.42),darkPaint,0,2.68,-1.42);
+cm(new THREE.CylinderGeometry(.48,.48,.2,32),darkPaint,0,1.55,-2.65).rotation.x=Math.PI/2;
+cm(new THREE.CylinderGeometry(.37,.37,.22,32),paint,0,1.55,-2.77).rotation.x=Math.PI/2;
+// Heavy-duty alloy wheels and detailed hubs
+const wheels=[];
+for(let s of [-1,1])for(let z of [-1.72,1.72]){
+ const w=cm(new THREE.CylinderGeometry(.49,.49,.32,32),rubber,s*1.17,.52,z);w.rotation.z=Math.PI/2;wheels.push(w);
+ const rim=cm(new THREE.CylinderGeometry(.31,.31,.34,24),chrome,s*1.17,.52,z);rim.rotation.z=Math.PI/2;
+ const hub=cm(new THREE.CylinderGeometry(.12,.12,.36,20),darkPaint,s*1.17,.52,z);hub.rotation.z=Math.PI/2;
+ for(let a=0;a<6;a++){const ang=a*Math.PI/3;const spoke=cm(new THREE.BoxGeometry(.055,.38,.045),chrome,s*1.17,.52+Math.cos(ang)*.17,z+Math.sin(ang)*.17);spoke.rotation.x=ang;}
+}
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.7,28),new THREE.MeshBasicMaterial({color:0x06090b,transparent:true,opacity:.34}));shadow.rotation.x=-Math.PI/2;shadow.scale.y=1.7;shadow.position.y=.035;car.add(shadow);
 car.position.set(0,0,-135);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:0x06090b,transparent:true,opacity:.32}));shadow.rotation.x=-Math.PI/2;shadow.scale.y=1.5;shadow.position.y=.035;car.add(shadow);
 // Controls
