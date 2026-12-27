@@ -146,7 +146,7 @@ for(let s of [-1,1])for(let z of [-1.72,1.72]){
 }
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.7,28),new THREE.MeshBasicMaterial({color:0x06090b,transparent:true,opacity:.34}));shadow.rotation.x=-Math.PI/2;shadow.scale.y=1.7;shadow.position.y=.035;car.add(shadow);
 car.position.set(0,0,-135);
-const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:0x06090b,transparent:true,opacity:.32}));shadow.rotation.x=-Math.PI/2;shadow.scale.y=1.5;shadow.position.y=.035;car.add(shadow);
+
 // Controls
 const held={gas:false,brake:false,left:false,right:false,nitro:false},keys={};document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))});const nb=document.getElementById('nitro');nb.addEventListener('pointerdown',e=>{e.preventDefault();held.nitro=true;nb.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>nb.addEventListener(ev,()=>held.nitro=false));addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function on(k){return held[k]||keys[k]||keys[k==='gas'?'arrowup':k==='brake'?'arrowdown':k==='left'?'arrowleft':k==='right'?'arrowright':'shift']}
