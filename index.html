@@ -29,8 +29,8 @@ h1{font-size:38px;letter-spacing:4px;margin:0}#start .sub{color:#f3c28e;letter-s
 <div id="start"><div class="card panel"><h1>MJ CITY</h1><div class="sub">ISFAHAN • REAL CITY DRIVE</div><p>با پژو ۴۰۵ در شهر رانندگی کن.<br>سی‌وسه‌پل، برج میلاد و برج آزادی در نقشه قرار دارند.<br><small>برای بارگذاری سه‌بعدی، اینترنت لازم است.</small></p><button id="play" onclick="window.__mjStarted=true;document.getElementById('start').style.display='none'">ورود به شهر</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
 <script>
-(()=>{const root=document.getElementById('game'),speedEl=document.getElementById('speed');if(!window.THREE){speedEl.textContent='اتصال اینترنت را بررسی کن';return}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7c0);scene.fog=new THREE.Fog(0x9bb7c0,180,780);
+(()=>{const root=document.getElementById('game'),speedEl=document.getElementById('speed');if(!window.THREE){speedEl.textContent='Three.js بارگذاری نشد؛ اینترنت یا فیلترشکن را بررسی کن';document.getElementById('start').style.display='grid';return}
+try{const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7c0);scene.fog=new THREE.Fog(0x9bb7c0,180,780);
 const camera=new THREE.PerspectiveCamera( sixty(),innerWidth/innerHeight,.1,1800);function sixty(){return 62}
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9edff,0x645747,1.5));const sun=new THREE.DirectionalLight(0xffdfb5,2.4);sun.position.set(-140,190,80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-230;sun.shadow.camera.right=230;sun.shadow.camera.top=230;sun.shadow.camera.bottom=-230;sun.shadow.bias=-.0002;scene.add(sun);
@@ -66,8 +66,7 @@ for(let z=-47;z<110;z+=9){box(18,.35,.55,bridgeMat,0,3.35,z,false)}
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(125,110),new THREE.MeshStandardMaterial({color:0xb7a181,roughness:.95}));plaza.rotation.x=-Math.PI/2;plaza.position.set(-135,.02,-100);scene.add(plaza);
 for(let x=-190;x<=-80;x+=10)for(let z=-145;z<=-55;z+=10){const tile=box(9.7,.035,9.7,Math.random()>.5?brick:windowFrame,x,.06,z,false);tile.material=tile.material.clone();}
 // Naqsh-e Jahan inspired domed mosque silhouette with turquoise dome and minarets
-function dome(x,z,r,h,mat){const m=new THREE.Mesh(new THREE.SphereGeometry(r,32,20,0,Math.PI*2,0,Math.PI/2),mat);m.scale.y=h/r;m.position.set(x,0,z);m.castShadow=true;scene.add(m);return m}
-box(34,17,25,brick,-135,8.5,-100);dome(-135,17,-1,1,turquoise);
+box(34,17,25,brick,-135,8.5,-100);
 const mainDome=new THREE.Mesh(new THREE.SphereGeometry(12,32,20,0,Math.PI*2,0,Math.PI/2),turquoise);mainDome.scale.y=1.1;mainDome.position.set(-135,17,-100);scene.add(mainDome);
 for(let x of [-154,-116]){const min=new THREE.Mesh(new THREE.CylinderGeometry(1.4,.95,27,16),brick);min.position.set(x,13.5,-111);scene.add(min);const cap=new THREE.Mesh(new THREE.ConeGeometry(1.4,4,16),turquoise);cap.position.set(x,29,-111);scene.add(cap)}
 // Milad Tower on skyline: tapered shaft, observation pod, antenna
@@ -102,5 +101,6 @@ let velocity=0,heading=0,steer=0,started=!!window.__mjStarted;document.getElemen
 const clock=new THREE.Clock(),target=new THREE.Vector3();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);if(started){const gas=on('gas'),brake=on('brake'),boost=on('nitro')&&gas;if(gas)velocity=Math.min(boost?43:25,velocity+dt*(boost?17:9));else if(brake)velocity=Math.max(-7,velocity-dt*15);else velocity*=Math.pow(.99,dt*60);const s=(on('left')?1:0)-(on('right')?1:0);steer+=(s-steer)*Math.min(1,dt*5);heading+=steer*dt*(.65+Math.min(Math.abs(velocity),35)*.015)*Math.sign(velocity||1);car.rotation.y=heading;car.position.x+=Math.sin(heading)*velocity*dt;car.position.z+=Math.cos(heading)*velocity*dt;car.position.x=THREE.MathUtils.clamp(car.position.x,-245,245);wheels.forEach(w=>w.rotation.x+=velocity*dt*1.7);speedEl.textContent='سرعت: '+Math.round(Math.abs(velocity)*3.2)+' km/h'+(boost?' ⚡':'')}
 const offset=new THREE.Vector3(-Math.sin(heading)*9,5.2,-Math.cos(heading)*11);camera.position.lerp(car.position.clone().add(offset),Math.min(1,dt*3));target.set(car.position.x,1.15,car.position.z+Math.cos(heading)*5);camera.lookAt(target);renderer.render(scene,camera)}
 camera.position.set(0,7,-150);animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+}catch(err){console.error(err);speedEl.textContent='خطای بازی: '+(err&&err.message?err.message:'نامشخص');document.getElementById('start').style.display='grid';const p=document.querySelector('#start p');if(p)p.textContent='بازی هنگام راه‌اندازی متوقف شد: '+(err&&err.message?err.message:'خطای نامشخص')+' — صفحه را تازه‌سازی کن.';}
 })();
 </script></body></html>
